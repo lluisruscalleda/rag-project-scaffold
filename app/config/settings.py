@@ -18,34 +18,29 @@ class Settings(BaseSettings):
 
     # App
     app_host: str = "0.0.0.0"
-    app_port: int = 8000
+    app_port: int = 8011
     log_level: str = "INFO"
     rate_limit_per_minute: int = 60
 
     # Postgres + pgvector
     database_url: str = (
-        "postgresql+psycopg://rag:rag@localhost:5432/rag"
+        "postgresql+psycopg://rag:rag@localhost:5434/rag"
     )
     embedding_dimensions: int = 768
     use_in_memory_vectorstore: bool = False
 
     # OpenAI-compatible embeddings / LLM (default: Ollama in compose)
     llm_api_key: str = ""
-    llm_base_url: str = "http://localhost:11434/v1"
+    llm_base_url: str = "http://localhost:11435/v1"
     llm_model: str = "llama3.2"
     embedding_model: str = "nomic-embed-text"
-
-    # Refusonline live API (requires Refusonline permissions + API key)
-    refusonline_api_base_url: str = "http://127.0.0.1:18061"
-    refusonline_api_timeout_seconds: float = 15.0
-    refusonline_api_key: str = Field(default="", repr=False)
 
     # Corpus paths
     help_json_dir: Path = Field(default_factory=lambda: ROOT_DIR / "data" / "help")
     corpus_dir: Path = Field(default_factory=lambda: ROOT_DIR / "data" / "corpus")
     chunk_size: int = 800
     chunk_overlap: int = 120
-    retrieve_top_k: int = 6
+    retrieve_top_k: int = 3
 
     def model_post_init(self, __context: object) -> None:
         # Resolve relative corpus paths against project root.

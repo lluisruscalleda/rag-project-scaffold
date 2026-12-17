@@ -38,7 +38,7 @@ async def lifespan(_app: FastAPI):
 def create_app() -> FastAPI:
     _configure_logging()
     app = FastAPI(
-        title="RAG Refusonline",
+        title="RAG Scaffold",
         version="0.1.0",
         lifespan=lifespan,
     )

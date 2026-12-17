@@ -2,11 +2,8 @@
 
 from __future__ import annotations
 
-from typing import Any
-
 from app.config import get_settings
 from app.rag.prompt_builder import build_messages, fallback_answer
-from app.rag.schemas import PriceCheck
 from app.vectorstore import RetrievedChunk
 
 
@@ -35,43 +32,20 @@ class Generator:
         locale: str,
         channel: str,
         chunks: list[RetrievedChunk],
-        live_summary: str | None = None,
-        price_check: PriceCheck | None = None,
+        previous_topic: str | None = None,
     ) -> tuple[str, bool]:
-        if not self.use_remote:
-            return fallback_answer(
-                question=question,
-                locale=locale,
-                channel=channel,
-                chunks=chunks,
-                live_summary=live_summary,
-                price_check=price_check,
-            )
-
-        messages = build_messages(
-            question=question,
-            locale=locale,
-            channel=channel,
-            chunks=chunks,
-            live_summary=live_summary,
-            price_check=price_check,
-        )
-        try:
-            text = self._chat(messages)
-            escalate = _should_escalate(text, chunks, price_check)
-            return text, escalate
-        except Exception:
-            return fallback_answer(
-                question=question,
-                locale=locale,
-                channel=channel,
-                chunks=chunks,
-                live_summary=live_summary,
-                price_check=price_check,
-            )
+        if self.use_remote and chunks:
+            messages = build_messages(question, locale, channel, chunks, previous_topic)
+            try:
+                answer = self._chat(messages)
+                if answer:
+                    return answer, False
+            except Exception:
+                pass
+        return fallback_answer(locale, chunks)
 
     def generate_ui_task(self, prompt: str) -> str:
-        """Open WebUI's title, tag and suggestion prompts are not booking turns."""
+        """Open WebUI's title, tag and suggestion prompts are not conversation turns."""
         if not self.use_remote:
             return "{}"
         try:
@@ -92,19 +66,3 @@ class Generator:
         )
         content = response.choices[0].message.content or ""
         return content.strip()
-
-
-def _should_escalate(
-    answer: str,
-    chunks: list[RetrievedChunk],
-    price_check: PriceCheck | None,
-) -> bool:
-    if not chunks and (price_check is None or price_check.doc_price is None):
-        return True
-    if price_check and price_check.status in ("uncertain", "mismatch"):
-        lower = answer.lower()
-        if price_check.warning and price_check.warning.split()[0].lower() not in lower:
-            # Still OK if answer mentions mismatch / document
-            if "document" not in lower and "pdf" not in lower and "tarif" not in lower:
-                return True
-    return False

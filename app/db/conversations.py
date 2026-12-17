@@ -1,4 +1,4 @@
-"""Short-lived stay snapshots; no chat transcripts, prices or availability."""
+"""Short-lived conversation context."""
 
 from datetime import datetime, timedelta, timezone
 from threading import Lock

@@ -1,3 +1,5 @@
+name: rag-scaffold
+
 services:
   db:
     image: pgvector/pgvector:pg16
@@ -7,7 +9,7 @@ services:
       POSTGRES_DB: rag
     ports:
       # Host 5432 is often taken (e.g. ip2u-postgres); container still listens on 5432.
-      - "5433:5432"
+      - "5434:5432"
     volumes:
       - rag_pgdata:/var/lib/postgresql/data
     healthcheck:
@@ -19,7 +21,7 @@ services:
   ollama:
     image: ollama/ollama:latest
     ports:
-      - "11434:11434"
+      - "11435:11434"
     volumes:
       - ollama_data:/root/.ollama
     healthcheck:
@@ -33,8 +35,6 @@ services:
     build:
       context: ..
       dockerfile: docker/Dockerfile
-    extra_hosts:
-      - "host.docker.internal:host-gateway"
     env_file:
       - path: ../.env.local
         required: false
@@ -47,13 +47,11 @@ services:
       LLM_MODEL: ${LLM_MODEL:-llama3.2}
       EMBEDDING_MODEL: ${EMBEDDING_MODEL:-nomic-embed-text}
       EMBEDDING_DIMENSIONS: ${EMBEDDING_DIMENSIONS:-768}
-      REFUSONLINE_API_BASE_URL: ${REFUSONLINE_DOCKER_API_BASE_URL:-${REFUSONLINE_API_BASE_URL:-http://host.docker.internal:18061}}
-      REFUSONLINE_API_TIMEOUT_SECONDS: ${REFUSONLINE_API_TIMEOUT_SECONDS:-15}
       HELP_JSON_DIR: /app/data/help
       CORPUS_DIR: /app/data/corpus
       LOG_LEVEL: ${LOG_LEVEL:-INFO}
     ports:
-      - "${APP_PORT:-8010}:8000"
+      - "${APP_PORT:-8011}:8000"
     volumes:
       - ../data:/app/data
     depends_on:
@@ -66,7 +64,7 @@ services:
     image: ghcr.io/open-webui/open-webui:main
     ports:
       # Host 8080 is often taken; override with OPEN_WEBUI_PORT in .env
-      - "${OPEN_WEBUI_PORT:-8088}:8080"
+      - "${OPEN_WEBUI_PORT:-8089}:8080"
     environment:
       OLLAMA_BASE_URL: http://ollama:11434
       # Pre-wired OpenAI-compatible connection to the RAG API (not raw Ollama chat).

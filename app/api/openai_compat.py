@@ -11,11 +11,11 @@ from typing import Literal
 
 from fastapi import APIRouter, HTTPException, Request, Response
 from fastapi.responses import StreamingResponse
-from pydantic import BaseModel, Field, ValidationError
+from pydantic import BaseModel, Field
 
 from app.api.rag import run_turn
 from app.rag.generator import Generator
-from app.rag.schemas import AskContext, AskRequest, AskResponse, Channel, Locale
+from app.rag.schemas import AskRequest, AskResponse, Channel, Locale
 
 router = APIRouter(prefix="/v1", tags=["openai"])
 
@@ -69,7 +69,7 @@ class ModelCard(BaseModel):
     id: str
     object: Literal["model"] = "model"
     created: int
-    owned_by: str = "rag-refusonline"
+    owned_by: str = "rag-scaffold"
 
 
 class ModelListResponse(BaseModel):
@@ -88,57 +88,18 @@ def parse_rag_model(model: str) -> tuple[Channel, Locale]:
     return channel, locale  # type: ignore[return-value]
 
 
-def _try_context_from_text(text: str) -> AskContext | None:
-    text = text.strip()
-    if not text.startswith("{"):
-        return None
-    try:
-        payload = json.loads(text)
-    except json.JSONDecodeError:
-        return None
-    if not isinstance(payload, dict):
-        return None
-    if not any(k in payload for k in ("refuge_slug", "from", "to", "guests", "agency", "central_id", "route_id")):
-        return None
-    try:
-        return AskContext.model_validate(payload)
-    except ValidationError as exc:
-        raise HTTPException(status_code=422, detail="Invalid Refusonline context") from exc
-
-
-def context_from_messages(messages: list[ChatMessage]) -> AskContext | None:
-    for msg in messages:
-        if msg.role != "system" or not msg.content:
-            continue
-        ctx = _try_context_from_text(msg.content)
-        if ctx is not None:
-            return ctx
-    return None
-
-
 def format_chat_content(response: AskResponse) -> str:
     parts: list[str] = [response.answer]
-    warning = response.price_check.warning if response.price_check else None
-    if warning and warning not in response.answer:
-        parts.append(f"\n⚠️ {warning}")
     if response.sources:
         heading = {"ca": "Fonts", "es": "Fuentes", "en": "Sources", "fr": "Sources"}[response.locale]
         parts.append(f"\n---\n**{heading}:**")
-        seen = set()
-        for src in response.sources:
-            key = (src.title, src.route, src.section)
-            if key in seen:
-                continue
-            seen.add(key)
-            icon = {"api": "🟢 ", "tariff": "📄 "}.get(src.doc_type, "")
-            line = icon + src.title
+        for index, src in enumerate(response.sources, 1):
+            line = src.title
             if src.route:
                 line += f" ({src.route})"
             elif src.section:
                 line += f" [{src.section}]"
-            parts.append(f"- {line}")
-            if len(seen) == 8:
-                break
+            parts.append(f"- [{index}] {line}")
     return "\n".join(parts)
 
 
@@ -176,7 +137,7 @@ def _run_rag(body: ChatCompletionRequest, request: Request) -> AskResponse:
         conversation_id = None
     query = AskRequest(
         question=questions[-1], locale=locale, channel=channel,
-        context=context_from_messages(body.messages), conversation_id=conversation_id,
+        conversation_id=conversation_id,
     )
     return run_turn(query, request, questions)
 

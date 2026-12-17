@@ -2,13 +2,12 @@
 
 from __future__ import annotations
 
-import re
 from pathlib import Path
 from typing import Any, Iterable
 
 from app.config import get_settings
 from app.ingestion.chunker import chunk_text
-from app.ingestion.parser import extract_refuge_hints, parse_help_json, parse_pdf, parse_text_file
+from app.ingestion.parser import parse_help_json, parse_pdf, parse_text_file
 
 
 def load_path(path: Path, *, doc_type_hint: str | None = None) -> list[dict[str, Any]]:
@@ -65,8 +64,7 @@ def load_corpus(
             for pdf in sorted(corpus_dir.glob("**/*.pdf")):
                 collected.extend(load_path(pdf))
             for txt in sorted(corpus_dir.glob("**/*.txt")):
-                if not txt.stem.endswith("-sample"):
-                    collected.extend(load_path(txt))
+                collected.extend(load_path(txt))
 
     if include_help:
         help_dir = Path(settings.help_json_dir)
@@ -79,26 +77,9 @@ def load_corpus(
 
 def _document_record(path: Path, text: str, meta: dict[str, Any]) -> dict[str, Any]:
     settings = get_settings()
-    sections = [text]
-    if meta.get("doc_type") == "tariff":
-        # Preserve table rows, but drop the large PDF column padding.
-        text = re.sub(r"[ \t]+", " ", text)
-        sections = re.split(r"(?m)(?=^[^\n€\d]{2,60} 20\d{2} *$)", text)
-    chunks = []
-    for section in sections:
-        if not section.strip():
-            continue
-        section_meta = meta
-        if meta.get("doc_type") == "tariff":
-            refuges = extract_refuge_hints(section.strip().splitlines()[0])
-            if refuges:
-                section_meta = {**meta, "refuge": refuges}
-        for chunk in chunk_text(
-            section, meta=section_meta, chunk_size=settings.chunk_size,
-            chunk_overlap=settings.chunk_overlap,
-        ):
-            chunk["chunk_index"] = len(chunks)
-            chunks.append(chunk)
+    chunks = chunk_text(
+        text, meta=meta, chunk_size=settings.chunk_size, chunk_overlap=settings.chunk_overlap,
+    )
     return {
         "source_path": str(path),
         "title": meta.get("title") or path.stem,

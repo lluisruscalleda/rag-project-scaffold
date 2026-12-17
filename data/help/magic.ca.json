@@ -1,0 +1,32 @@
+[
+  {
+    "title": "La pila i la prioritat",
+    "section": "Magic: The Gathering · Regles 117 i 405",
+    "route": "https://magic.wizards.com/en/rules",
+    "body": "La pila ordena els encanteris i les habilitats que esperen resoldre’s. Quan tots els jugadors passen la prioritat consecutivament, es resol l’objecte de dalt de la pila, és a dir, l’últim que s’hi ha afegit. Si respons a un encanteri amb un instantani, l’instantani es resol primer si ningú més hi respon. Cada objecte es resol per separat."
+  },
+  {
+    "title": "Terres, manà i costos",
+    "section": "Magic: The Gathering · Primers passos",
+    "route": "https://magic.wizards.com/en/how-to-play",
+    "body": "Normalment pots jugar una terra per torn, durant una fase principal teva, quan tens prioritat i la pila és buida. Jugar una terra no és llançar un encanteri. Pots girar una muntanya bàsica per obtenir un manà vermell. Un cost de {2}{R} requereix un manà vermell i dos manàs addicionals de qualsevol tipus."
+  },
+  {
+    "title": "Com es construeix una baralla de Commander?",
+    "section": "Magic: The Gathering · Formats",
+    "route": "https://magic.wizards.com/en/formats/commander",
+    "body": "Una baralla de Commander té exactament 100 cartes comptant el comandant o els comandants. Amb un sol comandant, la biblioteca inicial té 99 cartes. Excepte les terres bàsiques i les excepcions explícites, no pots repetir cartes amb el mateix nom en anglès. La identitat de color de cada carta ha d’estar inclosa en la dels comandants. En una partida multijugador habitual, cada jugador comença amb 40 punts de vida."
+  },
+  {
+    "title": "Construcció de baralles d’Estàndard (Standard)",
+    "section": "Magic: The Gathering · Formats",
+    "route": "https://magic.wizards.com/en/formats/standard",
+    "body": "En el format Estàndard la baralla principal té un mínim de 60 cartes. La reserva pot tenir fins a 15 cartes. En general pots incloure fins a quatre còpies d’una carta amb el mateix nom en anglès entre la baralla i la reserva, excepte terres bàsiques i excepcions explícites. Les col·leccions admeses canvien amb la rotació; consulta la llista vigent del format."
+  },
+  {
+    "title": "Atacar i bloquejar en combat",
+    "section": "Magic: The Gathering · Combat",
+    "route": "https://magic.wizards.com/en/how-to-play",
+    "body": "En declarar atacants, normalment gires les criatures que ataquen. Una criatura amb vigilància no es gira per atacar. El defensor pot declarar com a bloquejadores les criatures que tingui dretes i que puguin bloquejar l’atacant. Bloquejar no gira la criatura. Una criatura amb vol només pot ser bloquejada per criatures amb vol o abast, llevat que un efecte indiqui una altra cosa."
+  }
+]

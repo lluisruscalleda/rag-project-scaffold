@@ -10,89 +10,15 @@ from typing import Any
 from pypdf import PdfReader
 
 
-def infer_doc_type(path: Path, hint: str | None = None) -> str:
-    if hint:
-        return hint
-    name = path.name.lower()
-    if "privac" in name:
-        return "privacy"
-    if "term" in name or "condic" in name or "legal" in name:
-        return "terms"
-    if "tarif" in name or "preu" in name or "carros" in name:
-        return "tariff"
-    if path.suffix.lower() == ".json" or "help" in name:
-        return "help"
-    return "unknown"
-
-
-def infer_agency(path: Path, text: str = "") -> str | None:
-    blob = f"{path.name} {text[:2000]}".lower()
-    if "passaran" in blob or "pass'aran" in blob:
-        return "passaran"
-    if "carros" in blob:
-        return "carros"
-    if "refus" in blob or "refugi" in blob:
-        return "refusonline"
-    return None
-
-
-def infer_year(text: str, path: Path | None = None) -> int | None:
-    candidates = re.findall(r"20[2-3]\d", f"{path.name if path else ''} {text[:3000]}")
-    return int(candidates[0]) if candidates else None
-
-
-def refuge_mentions(text: str) -> dict[str, str]:
-    """Recognised names and their canonical slugs, including spelling variants."""
-    known = {
-        "ventosa i calvell": "ventosa",
-        "ernest mallafré": "ernest-mallafre",
-        "ernest mallafre": "ernest-mallafre",
-        "gerdar": "gerdar",
-        "ventosa": "ventosa",
-        "amitges": "amitges",
-        "colomers": "colomers",
-        "restanca": "restanca",
-        "colomina": "colomina",
-        "mallafre": "ernest-mallafre",
-        "mallafré": "ernest-mallafre",
-        "jm blanc": "jm-blanc",
-        "comes de rubió": "comes-de-rubio",
-        "comes de rubio": "comes-de-rubio",
-        "montgarri": "montgarri",
-        "artiga de lin": "artiga-de-lin",
-        "aran hostel": "aran-hostel",
-        "era honeria": "era-honeria",
-        "conangles": "conangles",
-        "saboredo": "saboredo",
-        "estany llong": "estany-llong",
-        "pla de la font": "pla-de-la-font",
-        "estagnous": "estagnous",
-        "valier": "valier",
-        "eylie": "eylie",
-        "araing": "araing",
-        "araïng": "araing",
-    }
-    lower = text.lower().replace("-", " ")
-    return {needle: slug for needle, slug in known.items() if needle in lower}
-
-
-def extract_refuge_hints(text: str) -> list[str]:
-    """Best-effort refuge names/slugs mentioned in tariff text."""
-    return list(dict.fromkeys(refuge_mentions(text).values()))
-
-
 def parse_pdf(path: Path) -> tuple[str, dict[str, Any]]:
     reader = PdfReader(str(path))
     pages = []
     for page in reader.pages:
         pages.append(page.extract_text() or "")
     text = "\n\n".join(pages).strip()
-    doc_type = infer_doc_type(path)
     meta: dict[str, Any] = {
-        "doc_type": doc_type,
-        "agency": infer_agency(path, text),
-        "year": infer_year(text, path),
-        "refuge": extract_refuge_hints(text) or None,
+        "doc_type": "pdf",
+        "locale": _locale_from_filename(path),
         "source": str(path),
         "title": path.stem.replace("_", " ").replace("-", " ").title(),
         "page_count": len(reader.pages),
@@ -200,7 +126,6 @@ def _normalize_help_item(
             "route": route,
             "title": title,
             "source": str(path),
-            "agency": "refusonline",
         },
     }
 
@@ -208,9 +133,8 @@ def _normalize_help_item(
 def parse_text_file(path: Path) -> tuple[str, dict[str, Any]]:
     text = path.read_text(encoding="utf-8")
     return text, {
-        "doc_type": infer_doc_type(path),
-        "agency": infer_agency(path, text),
-        "year": infer_year(text, path),
+        "doc_type": "text",
+        "locale": _locale_from_filename(path),
         "title": path.stem,
         "source": str(path),
     }
