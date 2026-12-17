@@ -1,1 +1,22 @@
-# CI Pipeline
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Run tests
+        env:
+          USE_IN_MEMORY_VECTORSTORE: "true"
+          LLM_API_KEY: ""
+        run: pytest -q

@@ -1,0 +1,26 @@
+{
+  "es": {
+    "reserva": [
+      {
+        "title": "Cómo reservar un refugio",
+        "body": "Entrad en app.refusonline.com, elegid refugio y fechas, añadid excursionistas y confirmad. El pago del depósito se hace con Redsys. Recibiréis un correo de confirmación.",
+        "section": "reserva",
+        "route": "/ajuda/com-reservar"
+      },
+      {
+        "title": "Cancelaciones",
+        "body": "Si canceláis con más de 15 días de antelación se devuelve el 100% del depósito (menos gestión si aplica). Entre 15 y 7 días se puede retener un porcentaje. Con menos de 7 días o no-show se puede perder el depósito.",
+        "section": "reserva",
+        "route": "/ajuda/cancelacions"
+      }
+    ],
+    "legal": [
+      {
+        "title": "Privacidad y RGPD",
+        "body": "Tratamos datos personales para gestionar reservas según la política de privacidad. Podéis ejercer derechos de acceso, rectificación y supresión contactando con Refusonline.",
+        "section": "legal",
+        "route": "/ajuda/privacitat"
+      }
+    ]
+  }
+}

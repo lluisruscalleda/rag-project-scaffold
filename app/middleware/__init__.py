@@ -1,1 +1,1 @@
-# package
+"""ASGI middleware."""

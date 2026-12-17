@@ -1,1 +1,87 @@
-# Multi-container Setup
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: rag
+      POSTGRES_PASSWORD: rag
+      POSTGRES_DB: rag
+    ports:
+      # Host 5432 is often taken (e.g. ip2u-postgres); container still listens on 5432.
+      - "5433:5432"
+    volumes:
+      - rag_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U rag -d rag"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  ollama:
+    image: ollama/ollama:latest
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 10s
+      timeout: 10s
+      retries: 12
+      start_period: 20s
+
+  api:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    env_file:
+      - path: ../.env.local
+        required: false
+    environment:
+      DATABASE_URL: postgresql+psycopg://rag:rag@db:5432/rag
+      USE_IN_MEMORY_VECTORSTORE: "false"
+      # OpenAI-compatible API served by Ollama (same host for chat + embeddings)
+      LLM_API_KEY: ${LLM_API_KEY:-ollama}
+      LLM_BASE_URL: ${LLM_BASE_URL:-http://ollama:11434/v1}
+      LLM_MODEL: ${LLM_MODEL:-llama3.2}
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL:-nomic-embed-text}
+      EMBEDDING_DIMENSIONS: ${EMBEDDING_DIMENSIONS:-768}
+      REFUSONLINE_API_BASE_URL: ${REFUSONLINE_DOCKER_API_BASE_URL:-${REFUSONLINE_API_BASE_URL:-http://host.docker.internal:18061}}
+      REFUSONLINE_API_TIMEOUT_SECONDS: ${REFUSONLINE_API_TIMEOUT_SECONDS:-15}
+      HELP_JSON_DIR: /app/data/help
+      CORPUS_DIR: /app/data/corpus
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+    ports:
+      - "${APP_PORT:-8010}:8000"
+    volumes:
+      - ../data:/app/data
+    depends_on:
+      db:
+        condition: service_healthy
+      ollama:
+        condition: service_healthy
+
+  open-webui:
+    image: ghcr.io/open-webui/open-webui:main
+    ports:
+      # Host 8080 is often taken; override with OPEN_WEBUI_PORT in .env
+      - "${OPEN_WEBUI_PORT:-8088}:8080"
+    environment:
+      OLLAMA_BASE_URL: http://ollama:11434
+      # Pre-wired OpenAI-compatible connection to the RAG API (not raw Ollama chat).
+      OPENAI_API_BASE_URL: http://api:8000/v1
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-ollama}
+      ENABLE_FORWARD_USER_INFO_HEADERS: "true"
+      WEBUI_AUTH: ${WEBUI_AUTH:-false}
+      ENABLE_SIGNUP: "false"
+    volumes:
+      - open_webui_data:/app/backend/data
+    depends_on:
+      api:
+        condition: service_started
+
+volumes:
+  rag_pgdata:
+  ollama_data:
+  open_webui_data:

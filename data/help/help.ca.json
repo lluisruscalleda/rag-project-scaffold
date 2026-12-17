@@ -1,0 +1,46 @@
+{
+  "ca": {
+    "reserva": [
+      {
+        "title": "Com reservar un refugi",
+        "body": "Entre al web app.refusonline.com, trieu refugi i dates, afegiu excursionistes i confirmeu. El pagament del dipòsit es fa amb Redsys. Rebreu un correu de confirmació.",
+        "section": "reserva",
+        "route": "/ajuda/com-reservar"
+      },
+      {
+        "title": "Cancel·lacions",
+        "body": "Si cancel·leu amb més de 15 dies d'antelació es retorna el 100% del dipòsit (menys gestió si aplica). Entre 15 i 7 dies es pot retenir un percentatge. Amb menys de 7 dies o no-show es pot perdre el dipòsit. Consulteu els termes complets.",
+        "section": "reserva",
+        "route": "/ajuda/cancelacions"
+      },
+      {
+        "title": "Pagaments i dipòsit",
+        "body": "La reserva queda confirmada amb el pagament del dipòsit via Redsys. El règim (MP/PC/pernocta) no és modificable un cop confirmada la reserva sense contactar amb el refugi.",
+        "section": "reserva",
+        "route": "/ajuda/pagaments"
+      }
+    ],
+    "excursionista": [
+      {
+        "title": "Carros de Foc Open i Plus",
+        "body": "Carros de Foc Open permet flexibilitat d'itinerari dins les regles publicades. Plus afegeix serveis addicionals. El validador de booking del front és la referència per a itineraris vàlids; aquest assistent no substitueix aquell validador.",
+        "section": "excursionista",
+        "route": "/ajuda/carros-de-foc"
+      }
+    ],
+    "legal": [
+      {
+        "title": "Privacitat i RGPD",
+        "body": "Tractem dades personals per gestionar reserves segons la política de privacitat. Podeu exercir drets d'accés, rectificació i supressió contactant amb Refusonline.",
+        "section": "legal",
+        "route": "/ajuda/privacitat"
+      },
+      {
+        "title": "Contacte",
+        "body": "Horari d'atenció publicat al Centre d'Ajuda. Telèfon i email de contacte consten a la pàgina de contacte de Refusonline.",
+        "section": "legal",
+        "route": "/ajuda/contacte"
+      }
+    ]
+  }
+}
